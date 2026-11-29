@@ -1,0 +1,25 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Photonic.Domain.Entities;
+using Photonic.Services.Interfaces;
+
+namespace Photonic.Web.Controllers.API
+{
+    [Route("[controller]")]
+    [ApiController]
+    public class SettlementController : ControllerBase
+    {
+        private readonly ISettlementService _settlementService;
+        
+        public SettlementController(ISettlementService settlementService)
+        {
+            _settlementService = settlementService;
+        }
+
+        [HttpGet]
+        [Route("settlementsByRegion")]
+        public async Task<IEnumerable<City>> GetSettlementsByRegion(int region)
+        {
+            return await _settlementService.GetCitiesByRegion(region);
+        }
+    }
+}

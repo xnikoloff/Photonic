@@ -1,0 +1,96 @@
+﻿// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+#nullable disable
+
+using System.ComponentModel.DataAnnotations;
+using System.Text;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.IdentityModel.Tokens;
+using Photonic.Domain.Enumerations;
+using Photonic.Infrastructure.Common.EmailTemplates.Account;
+using Photonic.Services.Interfaces;
+
+namespace Photonic.Web.Areas.Identity.Pages.Account
+{
+    public class ForgotPasswordModel : PageModel
+    {
+        private readonly UserManager<IdentityUser> _userManager;
+        private readonly IEmailService _emailService;
+
+        public ForgotPasswordModel(UserManager<IdentityUser> userManager, IEmailService emailService)
+        {
+            _userManager = userManager;
+            _emailService = emailService;
+        }
+
+        /// <summary>
+        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
+        ///     directly from your code. This API may change or be removed in future releases.
+        /// </summary>
+        [BindProperty]
+        public InputModel Input { get; set; }
+
+        [BindProperty]
+        public string ReCaptchaToken { get; set; }
+
+        /// <summary>
+        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
+        ///     directly from your code. This API may change or be removed in future releases.
+        /// </summary>
+        public class InputModel
+        {
+            /// <summary>
+            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
+            ///     directly from your code. This API may change or be removed in future releases.
+            /// </summary>
+            [Required(ErrorMessage = "Имейл е задължително поле")]
+            [EmailAddress(ErrorMessage = "Въведете валиден имейл адрес")]
+            public string Email { get; set; }
+        }
+
+        public async Task<IActionResult> OnPostAsync()
+        {
+            if (string.IsNullOrEmpty(ReCaptchaToken))
+            {
+                ModelState.AddModelError(string.Empty, $"Липсва проверка за робот");
+                return Page();
+            }
+
+            if (ModelState.IsValid)
+            {
+                var user = await _userManager.FindByEmailAsync(Input.Email);
+                if (user == null || !(await _userManager.IsEmailConfirmedAsync(user)))
+                {
+                    // Don't reveal that the user does not exist or is not confirmed
+                    return RedirectToPage("./ForgotPasswordConfirmation");
+                }
+
+                // For more information on how to enable account confirmation and password reset please
+                // visit https://go.microsoft.com/fwlink/?LinkID=532713
+                var code = await _userManager.GeneratePasswordResetTokenAsync(user);
+                code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+                var callbackUrl = Url.Page(
+                    "/Account/ResetPassword",
+                    pageHandler: null,
+                    values: new { area = "Identity", email = user.Email, code = code },
+                    protocol: Request.Scheme);
+
+                await _emailService.Send(new ResetPasswordEmailTemplateDTO()
+                {
+                    From = "hristiyan.at.nikoloff@gmail.com",
+                    Recipient = Input.Email,
+                    Topic = "Забравена парола",
+                    EmailTemplate = EmailTemplate.ResetPassword,
+                    CallBackURL = callbackUrl,
+                });
+
+                return RedirectToPage("./ForgotPasswordConfirmation", new { email = Input.Email, callbackUrl = callbackUrl });
+            }
+
+            return Page();
+        }
+    }
+}

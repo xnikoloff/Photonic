@@ -1,0 +1,17 @@
+﻿using Photonic.Domain.Entities;
+using Photonic.Services.Common.HelperClasses.Weather;
+
+namespace Photonic.Services.Interfaces
+{
+    public interface ISettlementService
+    {
+        Task<IEnumerable<City>> Autocomplete(string query);
+        Task<City> GetCityById(int id);
+        Task<IEnumerable<Region>> GetServicedRegion();
+        Task<IEnumerable<City>> GetCitiesByRegion(int region);
+        Task<IEnumerable<City>> GetCitiesByServicedRegions();
+        Task<IEnumerable<SettlementInfo>> GetSettlementInfo(string settlement);
+        Task<string> GetPopularPlaceSettlementName(Guid placeId);
+        Task<double[]> GetLatitudeAndLongitude(int settlementId);
+    }
+}
