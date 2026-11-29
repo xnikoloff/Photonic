@@ -6,31 +6,6 @@
     ViewData["Title"] = "Подаръчен ваучер";
 }
 
-
-<!--<div class="container-xxl py-5">
-    <div class="container">
-        <div class="row">
-            <div class="col-12 text-center">
-                <h1><i class="fa-solid fa-heart fa-2xl text-primary"></i></h1>
-            </div>
-        </div>
-        <div class="text-center mx-auto wow fadeInUp mt-4" data-wow-delay="0.1s" style="max-width: 500px;">
-            <p class="text-primary text-uppercase mb-2">@ViewData["Title"]</p>
-            <h1 class="display-6 mb-5">Благодарим Ви за поръчката!</h1>
-            <h4 class="mt-4">Вашият подаръчен ваучер е създаден <span class="text-primary"><b><i>успешно</i></b></span>!</h4>
-        </div>
-        <div class="row g-0 justify-content-center">
-            <div class="col-lg-8 wow fadeInUp" data-wow-delay="0.1s">
-                <p class="text-center mb-4">Можете да го изтеглите като PDF, като натиснете „<b><i>Изтегли PDF</i></b>“</p>
-            </div>
-        </div>
-        <div class="row g-0 justify-content-center">
-            <div class="col-lg-8 wow fadeInUp" data-wow-delay="0.1s">
-                <p class="text-center mb-4"><i><b>ВАЖНО</b>: Ваучерът все още <b>не е активен</b>. За да бъде активиран, е необходимо да извършите плащане по посочената банкова сметка. Плащането може да бъде направено чрез банков превод от мобилното приложение на Вашата банка, Revolut или друга банкова услуга. След като плащането бъде получено и потвърдено, ваучерът ще бъде активиран и ще получите уведомление по имейл, че вече е готов за използване.</i></p>
-            </div>
-        </div>
-    </div>
-</div>-->
 <div class="container-fluid" style="background:#f7f7f7;">
     <div class="row">
         <dvi class="col-12">
@@ -251,14 +226,29 @@
 <script src="https://www.google.com/recaptcha/api.js?onload=onloadCallback&render=explicit" async defer> </script>-->
 <script>
     $(document).ready(function(){
+        //by default on page load
+        $(".btn-submit").prop("disabled", true);
+
         $("#Receiver").change(function(){
             $("#name-summary-text").html($(this).val());
+            validateForm();
         });
         $("#PhotoShootType").change(function(){
             $("#summary-photoshoot-type").html($(this).find(":selected").text());
             calculatePrice($(this).find(":selected").val());
+            validateForm();
         });
     });
+
+    function validateForm() {
+        if ($("#Receiver").val() != '' && $("#PhotoShootType").val() != '') {
+            $(".btn-submit").prop("disabled", false);
+        }
+        else{
+            $(".btn-submit").prop("disabled", true);
+        }
+                
+    }
 
     function calculatePrice(photoshootType, fuelPrice = 0) {
         if(photoshootType == "" || photoshootType == undefined){
