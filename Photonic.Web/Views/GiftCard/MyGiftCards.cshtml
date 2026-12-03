@@ -18,7 +18,7 @@
                 </div>
             }
 
-            @if (Model.Where(gf => gf.Status == GiftCardStatus.Active).Any())
+            @if (Model.Where(gf => gf.Status == GiftCardStatus.New).Any())
             {
 
                 <h1 class="mt-5 text-start">ОЧАКВАЩИ ПЛАЩАНЕ</h1>
