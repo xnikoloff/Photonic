@@ -6,7 +6,7 @@ namespace Photonic.Services.Facades.Interfaces
 {
     public interface IGiftCardFacade
     {
-        Task<GiftCard> Create(CreateGiftCardDTO? dto, string userEmail);
+        Task<GiftCard> Create(CreateGiftCardDTO? dto);
         Task<bool> ChangeStatus(Guid id, GiftCardStatus status, string userId);
     }
 }

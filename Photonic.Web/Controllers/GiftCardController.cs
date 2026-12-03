@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Photonic.Domain.Entities;
 using Photonic.Services.DTOs.GiftCard;
 using Photonic.Services.Facades.Interfaces;
@@ -42,7 +41,6 @@ namespace Photonic.Web.Controllers
             return View(await _giftCardService.GiftCardsByUser(GetUserId()));
         }
 
-        [Authorize]
         [HttpGet("nov-vaucher")]
         public IActionResult Template()
         {
@@ -54,7 +52,14 @@ namespace Photonic.Web.Controllers
         public async Task<IActionResult> Order(CreateGiftCardDTO dto)
         {
             dto.IdentityUserId = GetUserId();
-            GiftCard giftCard = await _giftCardFacade.Create(dto, User?.Identity?.Name ?? "");
+
+            //if user is authenticated, use their email
+            if (User?.Identity?.IsAuthenticated == true)
+            {
+                dto.PersonEmail = User?.Identity?.Name;
+            }
+
+            GiftCard giftCard = await _giftCardFacade.Create(dto);
 
             if(giftCard.Id == Guid.Empty)
             {

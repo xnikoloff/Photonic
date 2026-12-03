@@ -97,8 +97,16 @@
             </form>
         </div>
         <div class="col-lg-4 col-sm-12 col-summary-section mt-lg-5">
+
+            @if (User?.Identity?.IsAuthenticated == false)
+            {
+                <div class="email" style="text-align:center;font-family:'Cormorant Garamond',serif;font-size:56px;font-weight:bold;color:#111;border-bottom:2px solid #627582;display:block;width:100%;padding-bottom:12px;margin-bottom:60px;box-sizing:border-box;">
+                    <input asp-for="PersonEmail" class="form-control" form="gift-card-template-form" style="background:#d0d5d9;font-weight:bold;text-align:center;color:#222;border:none;border-radius:5px" placeholder="Въведете вашият имейл" />
+                </div>
+            }
+
             <div class="summary-section-photoshoot-type">
-                    <p class="summary-section-icon text-primary"><i class="fa-solid fa-camera fa-lg"></i> <b>Фотосесия</b>: <span class="summary-data text-dark" id="summary-photoshoot-type"></span></p>
+                <p class="summary-section-icon text-primary"><i class="fa-solid fa-camera fa-lg"></i> <b>Фотосесия</b>: <span class="summary-data text-dark" id="summary-photoshoot-type"></span></p>
             </div>
             <hr />
             <div class="summary-section-location">

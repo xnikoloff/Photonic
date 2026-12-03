@@ -1,13 +1,10 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.IdentityModel.Tokens;
-using Photonic.Domain.Entities;
+﻿using Photonic.Domain.Entities;
 using Photonic.Domain.Enumerations;
-using Photonic.Infrastructure.Common.EmailTemplates.Account;
 using Photonic.Infrastructure.Common.EmailTemplates.PhotoShoot;
 using Photonic.Services.Common.HelperClasses;
-using Photonic.Services.DTOs.Identity;
 using Photonic.Services.DTOs.PhotoShoot;
 using Photonic.Services.DTOs.Place;
+using Photonic.Services.Facades.Common.Interfaces;
 using Photonic.Services.Facades.Interfaces;
 using Photonic.Services.Interfaces;
 
@@ -21,9 +18,12 @@ namespace Photonic.Services.Facades.Implementations
         private readonly ICalculationsService _calculationsService;
         private readonly IEmailService _emailService;
         private readonly ICalendarService _calendarService;
+        private readonly IUserHandler _userHandler;
+        private readonly IEmailHandler _emailHandler;
 
         public PhotoshootFacade(IAdministrationService administrationService, IPhotoShootService photoShootService, 
-            IPlaceService placeService, IEmailService emailService, ICalculationsService calculationsService, ICalendarService calendarService)
+            IPlaceService placeService, IEmailService emailService, ICalculationsService calculationsService, 
+            ICalendarService calendarService, IUserHandler userHandler, IEmailHandler emailHandler)
         {
             _administrationService = administrationService;
             _placeService = placeService;
@@ -31,11 +31,13 @@ namespace Photonic.Services.Facades.Implementations
             _emailService = emailService;
             _calculationsService = calculationsService;
             _calendarService = calendarService;
+            _userHandler = userHandler;
+            _emailHandler = emailHandler;
         }
 
         public async Task<bool> ReservePhotoshoot(CreateRegularPhotoShootDTO dto)
         {
-            bool isUserSuccessful = await HandleUser(dto);
+            bool isUserSuccessful = await _userHandler.HandleUser(dto);
 
             if (!isUserSuccessful)
             {
@@ -67,7 +69,7 @@ namespace Photonic.Services.Facades.Implementations
                 return false;
             }
 
-            bool areEmailsHandled = await HandleEmails(dto, photoshootGuid);
+            bool areEmailsHandled = await _emailHandler.HandlePhotoshootEmails(dto, photoshootGuid);
 
             if (!areEmailsHandled)
             {
@@ -79,7 +81,7 @@ namespace Photonic.Services.Facades.Implementations
 
         public async Task<bool> ReserveSmallProductPhotoshoot(CreateSmallProductPhotoshootDTO dto)
         {
-            bool isUserSuccessful = await HandleUser(dto);
+            bool isUserSuccessful = await _userHandler.HandleUser(dto);
 
             if (!isUserSuccessful)
             {
@@ -99,7 +101,7 @@ namespace Photonic.Services.Facades.Implementations
                 return false;
             }
 
-            bool areEmailsHandled = await HandleEmails(dto, photoshootGuid);
+            bool areEmailsHandled = await _emailHandler.HandlePhotoshootEmails(dto, photoshootGuid);
 
             if (!areEmailsHandled)
             {
@@ -228,48 +230,7 @@ namespace Photonic.Services.Facades.Implementations
             return await _administrationService.GetWorkingTime();
         }
 
-        private async Task<bool> HandleUser(CreatePhotoshootDTO dto)
-        {
-            //get user id and email
-            
-            if (string.IsNullOrEmpty(dto.IdentityUserId))
-            {
-                //check if user already exists
-                IdentityUser? user = await _administrationService.GetUserByEmailAsync(dto?.PersonEmail ?? "");
-
-                if(user != null)
-                {
-                    dto?.IdentityUserId = user.Id;
-                    return true;
-                }
-
-                //else, create new user
-
-                user = new()
-                {
-                    Email = dto?.PersonEmail,
-                    UserName = dto?.PersonEmail
-                };
-                
-                CreateIdentityUserDTO userDTO = await _administrationService.CreateUser(user);
-
-                if (string.IsNullOrEmpty(userDTO.Password))
-                {
-                    return false;
-                }
-
-                //assign id of newly created user to the photoshoot DTO
-                dto?.IdentityUserId = user.Id;
-
-                //assign password of newly created user to the photoshoot DTO
-                dto?.Password = userDTO.Password;
-
-                return true;
-            }
-
-            return true;
-        }
-
+        
         private async Task<Guid> HandlePlace(CreatePlaceDTO dto)
         {
             //Returns empty when no new place is created and that breaks the workflow
@@ -284,53 +245,6 @@ namespace Photonic.Services.Facades.Implementations
             return placeGuid;
         }
 
-        private async Task<bool> HandleEmails(CreatePhotoshootDTO dto, Guid photoshootGuid)
-        {
-            PhotoShootEmailTemplateDTO emailDto = new()
-            {
-                Date = dto is CreateRegularPhotoShootDTO ? new DateTime
-                (
-                    ((CreateRegularPhotoShootDTO)dto).ReservationDate.Year, 
-                    ((CreateRegularPhotoShootDTO)dto).ReservationDate.Month, 
-                    ((CreateRegularPhotoShootDTO)dto).ReservationDate.Day, 
-                    ((CreateRegularPhotoShootDTO)dto).ReservationTime.Hour, 
-                    ((CreateRegularPhotoShootDTO)dto).ReservationTime.Minute, 0
-                ) : null,
-                Topic = "Успешна резервация",
-                Recipient = dto.PersonEmail,
-                Type = dto.PhotoShootType,
-                PersonFullName = dto.PersonFirstName + " " + dto.PersonLastName,
-                EmailTemplate = EmailTemplate.CreatePhotoShoot,
-                Price = dto.Price,
-                PhotoShootId = photoshootGuid
-            };
-
-            bool isPhotoshootEmailSent = await _emailService.Send(emailDto);
-
-            if (!isPhotoshootEmailSent)
-            {
-                return false;
-            }
-
-            if (!string.IsNullOrEmpty(dto.Password))
-            {
-                CreateAccountEmailTemplateDTO accountEmailDTO = new()
-                {
-                    Password = dto.Password,
-                    EmailTemplate = EmailTemplate.CreateAccount,
-                    Topic = "Създадохме вашия профил",
-                    Recipient = dto.PersonEmail
-                };
-
-                bool isAccountEmailSent = await _emailService.Send(accountEmailDTO);
-
-                if (!isAccountEmailSent)
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
+        
     }
 }

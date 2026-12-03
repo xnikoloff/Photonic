@@ -1,19 +1,12 @@
 ﻿using Photonic.Domain.Common;
 using Photonic.Domain.Enumerations;
+using Photonic.Services.DTOs.Common;
 using System.ComponentModel.DataAnnotations;
 
 namespace Photonic.Services.DTOs.PhotoShoot
 {
-    public class CreatePhotoshootDTO
+    public class CreatePhotoshootDTO : CreateDTO
     {
-        [Display(Name = "Имейл")]
-        [MaxLength(ModelConstraints.PersonEmailMaxLength)]
-        public string? PersonEmail { get; set; }
-
-        [Display(Name = "Тип на фотосесията")]
-        [Required(ErrorMessage = "Тип на фотосесията е задължително поле")]
-        public PhotoShootType PhotoShootType { get; set; }
-
         [Required(ErrorMessage = "Име е задължително поле")]
         [Display(Name = "Име")]
         [MaxLength(ModelConstraints.PersonNameMaxLength)]
@@ -51,11 +44,5 @@ namespace Photonic.Services.DTOs.PhotoShoot
         public string? PhotoDeliveryAddress { get; set; }
 
         public int NumberOfParticipants { get; set; } = 1;
-
-        public decimal Price { get; set; }
-
-        public string? IdentityUserId { get; set; }
-
-        public string? Password { get; set; }
     }
 }

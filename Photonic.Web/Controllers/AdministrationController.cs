@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using Photonic.Domain.Entities;
 using Photonic.Domain.Enumerations;
 using Photonic.Services.DTOs.PhotoShoot;
@@ -30,7 +29,6 @@ namespace Photonic.Web.Controllers
         private readonly IAnnouncementService _announcementService;
         private readonly IPhotoshootFacade _photoshootFacade;
         private readonly IWebHostEnvironment _webHostEnvironment;
-        private readonly SignInManager<IdentityUser> _signInManager;
         private readonly UserManager<IdentityUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
 
@@ -64,7 +62,6 @@ namespace Photonic.Web.Controllers
             _photoshootFacade = photoshootFacade;
             _webHostEnvironment = webHostEnvironment;
             _userManager = userManager;
-            _signInManager = signInManager;
             _roleManager = roleManager;
         }
 

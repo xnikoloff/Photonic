@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Photonic.Services.Common;
+using Photonic.Services.Facades.Common.Implementations;
+using Photonic.Services.Facades.Common.Interfaces;
 using Photonic.Services.Facades.Implementations;
 using Photonic.Services.Facades.Interfaces;
 using Photonic.Services.Implementations;
@@ -38,6 +40,8 @@ namespace Photonic.Services
             services.AddTransient<IBlogServiceFacade, BlogServiceFacade>();
             services.AddTransient<IHomeFacade, HomeFacade>();
             services.AddTransient<IPdfService, PdfService>();
+            services.AddTransient<IUserHandler, UserHandler>();
+            services.AddTransient<IEmailHandler, EmailHandler>();
 
             return services;
         }
