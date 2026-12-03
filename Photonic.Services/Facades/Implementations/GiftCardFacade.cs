@@ -24,7 +24,6 @@ namespace Photonic.Services.Facades.Implementations
             _userService = userService;
             _emailHandler = emailHandler;
         }
-        //TEST THE USER AND EMAIL HANDLERS WITH BOTH GITFTCARD AND PHOTOSHOOTS!!!!!
         public async Task<Domain.Entities.GiftCard> Create(CreateGiftCardDTO? dto)
         {
             if(dto is null)

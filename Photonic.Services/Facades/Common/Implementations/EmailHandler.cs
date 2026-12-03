@@ -38,12 +38,7 @@ namespace Photonic.Services.Facades.Common.Implementations
                 return false;
             }
 
-            if (string.IsNullOrEmpty(dto.PersonEmail))
-            {
-                return await SendUserProfileEmail(dto.Password ?? "", dto.PersonEmail ?? "");
-            }
-
-            return true;
+            return await SendUserProfileEmail(dto.Password ?? "", dto.PersonEmail ?? "");
         }
 
         public async Task<bool> HandlePhotoshootEmails(CreatePhotoshootDTO dto, Guid photoshootGuid)
