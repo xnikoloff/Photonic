@@ -52,7 +52,7 @@
 
         //GiftCard
         public const int GiftCardReceiverMaxLength = 1000;
-        public const string GiftCardReceiverMaxLengthErrorMessage = "Въведеге най-много 1000 символа";
+        public const string GiftCardReceiverMaxLengthErrorMessage = "Въведете име на получател";
 
     }
 }

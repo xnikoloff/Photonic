@@ -51,15 +51,18 @@ namespace Photonic.Web.Controllers
         [HttpPost("porachka")]
         public async Task<IActionResult> Order(CreateGiftCardDTO dto)
         {
-            if (!ModelState.IsValid)
+            ModelState.Remove("PhotoShootType");
+
+            if(dto.PhotoShootType == 0)
             {
-                return View(dto);
+                ModelState.AddModelError("PhotoShootType", "Въведете тип на фотосесията");
+                return View(nameof(Template), dto);
             }
-            if((dto.PhotoShootType == 0 && string.IsNullOrEmpty(dto.Receiver)) && 
-                (User?.Identity?.IsAuthenticated == true && string.IsNullOrEmpty(dto.PersonEmail)))
+
+            if(User?.Identity?.IsAuthenticated == true && string.IsNullOrEmpty(dto.PersonEmail))
             {
                 ModelState.AddModelError("PersonEmail", "Въведете имейл");
-                return View(dto);
+                return View(nameof(Template), dto);
             }
 
             dto.IdentityUserId = GetUserId();
