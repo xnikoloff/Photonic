@@ -13,7 +13,7 @@
         </dvi>
     </div>
     <div class="row">
-        <div class="col-lg-8 col-sm-12 mx-auto text-center mt-3">
+        <div class="col-lg-8 col-sm-12 mx-auto text-center mt-3" id="templateSection">
             <form asp-action="Order" method="post" id="gift-card-template-form">
                 <!--<input type="hidden" asp-for="ReCaptchaToken" id="recaptchaTokenInputId" />-->
                 <div class="certificate-wrap" style="background:#f7f7f7;font-family:'Montserrat',sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px 40px;box-sizing:border-box;margin:0;">
@@ -96,7 +96,7 @@
                 </div>
             </form>
         </div>
-        <div class="col-lg-4 col-sm-12 col-summary-section mt-lg-5">
+        <div class="col-lg-4 col-sm-12 col-summary-section mt-lg-5" id="summarySection">
 
             @if (User?.Identity?.IsAuthenticated == false)
             {
@@ -237,14 +237,18 @@
         //by default on page load
         $(".btn-submit").prop("disabled", true);
 
+        $("#PersonEmail").change(function(){
+            $("#name-summary-text").html($(this).val());
+            validateInput();
+        });
         $("#Receiver").change(function(){
             $("#name-summary-text").html($(this).val());
-            validateForm();
+            validateInput();
         });
         $("#PhotoShootType").change(function(){
             $("#summary-photoshoot-type").html($(this).find(":selected").text());
             calculatePrice($(this).find(":selected").val());
-            validateForm();
+            validateInput();
         });
     });
 
@@ -256,6 +260,38 @@
             $(".btn-submit").prop("disabled", true);
         }
                 
+    }
+
+    function validateEmail(){
+        let isAuthenticatedString = "@User?.Identity?.IsAuthenticated";
+        let isAuthenticated = isAuthenticatedString == "True"; 
+        console.log(isAuthenticated);
+        if (!isAuthenticated && $("#PersonEmail").val() == '') {
+            $(".btn-submit").prop("disabled", true);
+            $("#PersonEmail").addClass("text-danger");
+            $("#PersonEmail").addClass("border border-danger");
+
+            if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+                //scroll to the email input because it may get hidden on mobile view
+                $([document.documentElement, document.body]).animate({
+                    scrollTop: $("#templateSection").height()
+                }, 1000);
+            }
+
+            if ($('#summarySection').scrollTop() > 0) {
+                $('#summarySection').scrollTop(0);
+            }
+        }
+        else {
+            $(".btn-submit").prop("disabled", false);
+            $("#PersonEmail").removeClass("text-danger");
+            $("#PersonEmail").removeClass("border border-danger");
+        }
+    }
+
+    function validateInput() {
+        validateForm();
+        validateEmail();
     }
 
     function calculatePrice(photoshootType, fuelPrice = 0) {

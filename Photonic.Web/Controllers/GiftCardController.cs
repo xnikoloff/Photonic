@@ -51,6 +51,17 @@ namespace Photonic.Web.Controllers
         [HttpPost("porachka")]
         public async Task<IActionResult> Order(CreateGiftCardDTO dto)
         {
+            if (!ModelState.IsValid)
+            {
+                return View(dto);
+            }
+            if((dto.PhotoShootType == 0 && string.IsNullOrEmpty(dto.Receiver)) && 
+                (User?.Identity?.IsAuthenticated == true && string.IsNullOrEmpty(dto.PersonEmail)))
+            {
+                ModelState.AddModelError("PersonEmail", "Въведете имейл");
+                return View(dto);
+            }
+
             dto.IdentityUserId = GetUserId();
 
             //if user is authenticated, use their email

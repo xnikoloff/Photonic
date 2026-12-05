@@ -48,5 +48,11 @@
         public const string TestimonyDescriptionMinLengthErrorMessage = "Въведете поне 5 символа за Вашето мнение";
         public const string TestimonyDescriptionMaxLengthErrorMessage = "Въведете най-много 5000 символа за Вашето мнение";
         public const string TestimonyDescriptionStarsErrorMessage = "Оценете ни с от 1 до 5 звезди";
+
+
+        //GiftCard
+        public const int GiftCardReceiverMaxLength = 1000;
+        public const string GiftCardReceiverMaxLengthErrorMessage = "Въведеге най-много 1000 символа";
+
     }
 }
