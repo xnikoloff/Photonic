@@ -8,8 +8,8 @@
     </div>
     <div class="row mt-3 row-legend">
         <div class="col-12 text-center mx-auto">
-            <button type="button" class="btn text-white btn-lg btn-legend btn-legend-free" style="background:#a2bab3">Свободни</button>
-            <button type="button" class="btn btn-secondary btn-lg btn-legend btn-legend-busy">Заети</button>
+            <button type="button" class="btn text-white btn-lg btn-legend btn-legend-free inactive" style="background:#a2bab3">Свободни</button>
+            <button type="button" class="btn btn-secondary btn-lg btn-legend btn-legend-busy inactive">Заети</button>
         </div>
     </div>
     <div class="row mt-5">
@@ -20,9 +20,12 @@
                 
                 <div class="col-3 col-md-2 text-center">
                     <a asp-controller="PhotoShoot" asp-action="ReserveByDate" asp-route-date="@kvp.Key.ToString("yyyy-MM-dd")" class="@(isBusy ? "inactive" : "active")">
-                        <div class="card" style="background:@(isBusy ? "#6c757d" : "#a2bab3")">
-                            <div class="card-header text-white">
-                                <h4 class="calendar-date">@kvp.Key.ToString("dd.MM.yyyy")</h4>
+                        <div class="card mt-4" style="background:@(isBusy ? "#6c757d" : "#a2bab3")">
+                            <div class="card-header">
+                                <h4 class="calendar-date">@kvp.Key.ToString("dd.MM")</h4>
+                            </div>
+                        <div class="card-body bg-light">
+                                <h6 class="calendar-year">@kvp.Key.ToString("yyyy")</h6>
                             </div>
                         </div>
                     </a>
@@ -52,7 +55,12 @@
 
     @@media only screen and (max-width: 768px) {
         .calendar-date{
-            font-size: 0.7rem;
+            font-size: 1rem;
+            font-weight: normal;
+        }
+
+        .calendar-year {
+            font-size: .8rem;
             font-weight: normal;
         }
 
