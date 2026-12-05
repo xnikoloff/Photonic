@@ -1,0 +1,63 @@
+﻿@model Dictionary<DateOnly, IEnumerable<TimeSlot>>
+
+<div class="container">
+    <div class="row my-5">
+        <div class="col-12 text-center">
+            <h1>КАЛЕНДАР</h1>
+        </div>
+    </div>
+    <div class="row mt-3 row-legend">
+        <div class="col-12 text-center mx-auto">
+            <button type="button" class="btn text-white btn-lg btn-legend btn-legend-free" style="background:#a2bab3">Свободни</button>
+            <button type="button" class="btn btn-secondary btn-lg btn-legend btn-legend-busy">Заети</button>
+        </div>
+    </div>
+    <div class="row mt-5">
+
+            @foreach(KeyValuePair<DateOnly, IEnumerable<TimeSlot>> kvp in Model)
+            {
+                bool isBusy = kvp.Value.Where(v => v.IsAvailable == false).Any();
+                
+                <div class="col-3 col-md-2 text-center">
+                    <a asp-controller="PhotoShoot" asp-action="ReserveByDate" asp-route-date="@kvp.Key.ToString("yyyy-MM-dd")" class="@(isBusy ? "inactive" : "active")">
+                        <div class="card" style="background:@(isBusy ? "#6c757d" : "#a2bab3")">
+                            <div class="card-header text-white">
+                                <h4 class="calendar-date">@kvp.Key.ToString("dd.MM.yyyy")</h4>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+    </div>
+</div>
+
+<style>
+    .inactive{
+        pointer-events: none;
+        cursor: default;
+    }
+
+    .row-legend{
+        margin-left: 0;
+    }
+
+    .row-legend .btn-legend {
+        width: 200px;
+        border-radius: 0px !important;
+    }
+
+    .row-legend .btn-legend-busy{
+        margin-left: -5px !important;
+    }
+
+    @@media only screen and (max-width: 768px) {
+        .calendar-date{
+            font-size: 0.7rem;
+            font-weight: normal;
+        }
+
+        .row-legend .btn-legend-busy {
+            margin-left: 0 !important;
+        }
+    }
+</style>

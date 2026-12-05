@@ -1165,6 +1165,10 @@
         //if a photoshoot is pre-selected 
         togglePhotoshootPacket($("#PhotoShootType").val());
 
+        //if a date is pre-selected
+        setDate("@Model.ReservationDate.ToString("dd.MM.yyy")");
+        console.log("model: " + "@Model.ReservationDate.ToString("dd.MM.yyy")");
+
         //set photoshoot type on page load
         setPhotoshootTypeSummary($("#PhotoShootType").find("option:selected").text());
 
@@ -1377,6 +1381,7 @@
             }
 
             setRegionSummary($(this).find("option:selected").text());
+            calculateFuelPrice($("#RegionId").val($(this).val()));
             
         });
 
@@ -2532,6 +2537,7 @@
     //HELPER FUNCTIONS
 
     function setDate(dateText) {
+        console.log("dateText: " + dateText);
         //format date to format yyyy-MM-dd
         //this is used as an input value
         let date = formatSelectedDate(dateText);

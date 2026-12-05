@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.Tokens;
 using Photonic.Domain.Enumerations;
 using Photonic.Services.DTOs.PhotoShoot;
 using Photonic.Services.Facades.Interfaces;
@@ -34,6 +33,20 @@ namespace Photonic.Web.Controllers
             };
             
             return View(dto);
+        }
+
+        [HttpGet("rezervatsiya-po-data")]
+        public async Task<IActionResult> ReserveByDate(string date)
+        {
+            CreateRegularPhotoShootDTO dto = new()
+            {
+                WorkingHoursSpan = await _photoshootFacade.GetWorkingTime(),
+                ReservationDate = Convert.ToDateTime(date),
+                Calendar = await _photoshootFacade.GetPhotoShootsCalendar(),
+                ServicedRegions = (await _settlementService.GetServicedRegion()).ToList(),
+            };
+
+            return View("Index", dto);
         }
 
         [HttpGet("rezervatsiya-po-tip")]
@@ -156,6 +169,12 @@ namespace Photonic.Web.Controllers
             }
 
             return View(dto);
+        }
+
+        [HttpGet("calendar")]
+        public async Task<IActionResult> Calendar()
+        {
+            return View(await _photoshootFacade.GetPhotoShootsCalendar());
         }
 
         private string GetUserId()
