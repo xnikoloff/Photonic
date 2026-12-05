@@ -598,3 +598,7 @@ h6,
 .footer .copyright a:hover {
     color: var(--primary);
 }
+
+.navbar-nav .nav-link{
+    font-size: .9rem;
+}
