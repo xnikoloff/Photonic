@@ -233,7 +233,7 @@ namespace Photonic.Services.Implementations
                     PhotoshootStatus = phs.Status,
                     IsSmallProduct = phs.IsSmallProduct
                 })
-                .OrderByDescending(phs => phs.ReservationDate)
+                .OrderBy(phs => phs.ReservationDate)
                 .ToListAsync();
 
             return myPhotoShoots;

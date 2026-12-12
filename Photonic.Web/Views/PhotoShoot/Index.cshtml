@@ -932,6 +932,7 @@
                     <div class="summary-section-price">
                         <p class="text-primary text-price"><b>ЦЕНА</b></p>
                         <p class="text-price"><span class="text-dark" id="price-summary-euro">-</span></p>
+                        <p id="fuelTaxMessage" class="text-warning" style="display:none">*Приложена е такса гориво в размер на €<span id="fuelTaxMessagePrice">0</span></p>
                     </div>
                     <div class="summary-section-submit-button mt-5">
                         <button type="submit" class="btn btn-primary btn-lg text-white btn-submit" style="width: 100%">РЕЗЕРВИРАЙ</button>
@@ -1160,6 +1161,7 @@
 <script>
    //global variable, keeps the location type on location type change
     var locationType = 'custom'; //set to custom by default
+    let fuelPrice = 0; //set to 0 by default
     $(document).ready(function () {
         //show photoshoot sub categories on page load
         //if a photoshoot is pre-selected 
@@ -1167,8 +1169,7 @@
 
         //if a date is pre-selected
         setDate("@Model.ReservationDate.ToString("dd.MM.yyy")");
-        console.log("model: " + "@Model.ReservationDate.ToString("dd.MM.yyy")");
-
+        
         //set photoshoot type on page load
         setPhotoshootTypeSummary($("#PhotoShootType").find("option:selected").text());
 
@@ -1176,7 +1177,7 @@
         filterPhotoshootTypeOptions();
 
         //calculate price on page load
-        calculatePrice($("#PhotoShootType").val());
+        calculatePrice($("#PhotoShootType").val(), fuelPrice);
 
         //toggle number of participants on page load
         toggleNumberOfParticipants($("#PhotoShootType").val());
@@ -1325,7 +1326,7 @@
             toggleNumberOfParticipants($(this).val());
             isPhotoshootTypeValid();
             setPhotoshootTypeSummary($(this).find("option:selected").text());
-            calculatePrice($(this).val());
+            calculatePrice($(this).val(), fuelPrice);
             togglePhotoshootPacket($(this).val());
             
             $("#PhotoShootType").val($(this).val());
@@ -1381,8 +1382,8 @@
             }
 
             setRegionSummary($(this).find("option:selected").text());
-            //calculateFuelPrice($("#RegionId").val($(this).val()));
-            
+            calculateFuelPrice($(this).val());
+            calculatePrice($("#PhotoShootType").val(), fuelPrice);
         });
 
         $(".btn-location-type").click(function () {
@@ -1628,161 +1629,161 @@
             case "personal":{
                 photoshootEnum = 1;
                 setPhotoshootTypeSummary("Индивидуална фотосесия");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
             case "personalPlus":{
                 photoshootEnum = 13;
                 setPhotoshootTypeSummary("Индивидуална фотосесия Plus");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
            
             case "personalExtra": {
                 photoshootEnum = 14;
                 setPhotoshootTypeSummary("Индивидуална фотосесия Extra");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
             case "family": {
                 photoshootEnum = 6;
                 setPhotoshootTypeSummary("Семейна фотосесия");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
             case "familyPlus": {
                 photoshootEnum = 7;
                 setPhotoshootTypeSummary("Семейна фотосесия Plus");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
             case "familyExtra": {
                 photoshootEnum = 8;
                 setPhotoshootTypeSummary("Семейна фотосесия Extra");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
             case "business-portrait": {
                 photoshootEnum = 2;
                 setPhotoshootTypeSummary("Бизнес портрет");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
             case "wedding": {
                 photoshootEnum = 3;
                 setPhotoshootTypeSummary("Сватба");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
             
             case "weddingPlus": {
                 photoshootEnum = 4;
                 setPhotoshootTypeSummary("Сватба Plus");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
             case "weddingExtra": {
                 photoshootEnum = 15;
                 setPhotoshootTypeSummary("Сватба Extra");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
             case "prom": {
                 photoshootEnum = 5;
                 setPhotoshootTypeSummary("Абитуриентски бал");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
             case "promPlus": {
                 photoshootEnum = 16;
                 setPhotoshootTypeSummary("Абитуриентски бал Plus");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
             case "promExtra": {
                 photoshootEnum = 17;
                 setPhotoshootTypeSummary("Абитуриентски бал Extra");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
             case "event": {
                 photoshootEnum = 8;
                 setPhotoshootTypeSummary("Събитие");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
             case "automotive": {
                 photoshootEnum = 9;
                 setPhotoshootTypeSummary("Автомобил");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
              case "automotivePlus": {
                  photoshootEnum = 22;
                  setPhotoshootTypeSummary("Автомобил Артистичен");
-                 calculatePrice(photoshootEnum);
+                 calculatePrice(photoshootEnum, fuelPrice);
                  break;
              }
 
               case "automotiveExtra": {
                  photoshootEnum = 23;
                  setPhotoshootTypeSummary("Автомобил Rollin'");
-                 calculatePrice(photoshootEnum);
+                 calculatePrice(photoshootEnum, fuelPrice);
                  break;
              }
 
             case "other": {
                 photoshootEnum = 10;
                 setPhotoshootTypeSummary("Друг");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
             case "product": {
                 photoshootEnum = 11;
                 setPhotoshootTypeSummary("Продукт");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
             case "productArt": {
                 photoshootEnum = 21;
                 setPhotoshootTypeSummary("Артистичен продукт");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
             case "baptism": {
                 photoshootEnum = 12;
                 setPhotoshootTypeSummary("Свето кръщене");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
 
             case "baptismPlus": {
                 photoshootEnum = 18;
                 setPhotoshootTypeSummary("Свето кръщене Plus");
-                calculatePrice(photoshootEnum); 
+                calculatePrice(photoshootEnum, fuelPrice); 
                 break;
             }
 
             case "baptismExtra": {
                 photoshootEnum = 19;
                 setPhotoshootTypeSummary("Свето кръщене Extra");
-                calculatePrice(photoshootEnum);
+                calculatePrice(photoshootEnum, fuelPrice);
                 break;
             }
         }
@@ -2452,19 +2453,24 @@
 
     //CALCULATE PRICE
 
-    function calculatePrice(photoshootType, fuelPrice = 0) {
+    function calculatePrice(photoshootType, fuelPrice) {
         if(photoshootType == "" || photoshootType == undefined){
             return;
         }
 
-         let numberOfParticipants = $("#NumberOfParticipants").val();
+        //asume that fuelPrice is not set yet, continue with 0
+        if(fuelPrice == undefined || fuelPrice == null){
+            fuelPrice = 0;
+        }
+        
+        let numberOfParticipants = $("#NumberOfParticipants").val();
 
         $.ajax({
             contentType: 'application/json',
             url: "@Url.Action("photoshootPrice", "Calculations")",
             traditional: true,
             method: "GET",
-              data: { 'photoshootType': photoshootType, 'fuelPrice': fuelPrice, 'numberOfParticipants': numberOfParticipants },
+              data: { 'photoshootType': photoshootType, 'fuelPrice': parseFloat(fuelPrice), 'numberOfParticipants': numberOfParticipants },
             success: function (response) {
                 if ($("#PhotoShootType").find(":selected").val() == 20 || $("#PhotoShootType").find(":selected").val() == 10) {
                     $("#price-summary").html("По договаряне");
@@ -2473,6 +2479,29 @@
                 else {
                     $("#price-summary-euro").html('€ ' + response);
                 }
+            },
+            error: function (response) {
+                console.log("error");
+                console.log(response);
+            }
+        });
+    }
+
+    function calculateFuelPrice(regionId) {
+        $.ajax({
+            contentType: 'application/json',
+            url: "@Url.Action("fuelPrice", "Calculations")",
+            traditional: true,
+            method: "GET",
+            async: false,
+            data: { 'regionId': regionId },
+            success: function (response) {
+                $("#FuelPrice").val(response);
+                $("#fuelTaxMessagePrice").html(response);
+                $("#fuelTaxMessage").css("display", "block");
+                
+                //set global fuelPrice
+                fuelPrice = response;
             },
             error: function (response) {
                 console.log("error");
@@ -2537,7 +2566,6 @@
     //HELPER FUNCTIONS
 
     function setDate(dateText) {
-        console.log("dateText: " + dateText);
         //format date to format yyyy-MM-dd
         //this is used as an input value
         let date = formatSelectedDate(dateText);
@@ -2714,7 +2742,11 @@
             }
         }
 
-        $("#price-summary-euro").text("€ " + convertBgnToEuro(newPrice));
+        $("#price-summary-euro").text("€ " + newPrice);
+    }
+
+    function recalculatePriceWithFuel(photoshootPrice, fuelPrice){
+        return parseFloat(photoshootPrice) + parseFloat(fuelPrice);
     }
 
     function toggleNumberOfParticipants(photoshootTypeId){
